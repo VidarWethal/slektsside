@@ -19,10 +19,12 @@ async function lagNokkel(passord,las){
   navn:await crypto.subtle.importKey('raw',b.slice(32),{name:'HMAC',hash:'SHA-256'},false,['sign'])};
 }
 // Gir innholdet, eller null når filen mangler eller nøkkelen er feil.
+async function adresse(n,sti,rot){const h=new Uint8Array(await crypto.subtle.sign('HMAC',n.navn,new TextEncoder().encode('navn:'+sti)));
+ return rot+'l/'+[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')+'.bin'}
 async function hentLaast(n,sti,rot){
  const b=new TextEncoder().encode(sti);
- const h=new Uint8Array(await crypto.subtle.sign('HMAC',n.navn,new TextEncoder().encode('navn:'+sti)));
- const s=await fetch(rot+'l/'+[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')+'.bin');
+ // Selve siden spør alltid nettet om det finnes noe nyere. Bildene kan nettleseren gjerne huske.
+ const s=await fetch(await adresse(n,sti,rot),/\.(html|css|js)$/.test(sti)?{cache:'no-cache'}:{});
  if(s.status===404)return null;
  if(!s.ok)throw new Error('HTTP '+s.status);
  const d=await s.arrayBuffer();
@@ -61,8 +63,19 @@ async function apne(n){
  document.head.replaceChildren(...d.head.childNodes,st);document.body.replaceChildren(...d.body.childNodes);
  const b=document.createElement('button');b.type='button';b.className='sokknapp';b.textContent='Lås';b.title='Logg ut på denne enheten';
  b.onclick=async()=>{await slettNokkel().catch(()=>{});location.replace(location.pathname)};document.querySelector('.topp').append(b);
- bildevakt();skript(data);skript(app);
+ bildevakt();skript(data);skript(app);folgMed();
 }
+
+// Sier fra når det er lagt ut en ny utgave mens siden står åpen.
+async function merke(){const l=await Promise.all(['data.js','app.js','stil.css'].map(async f=>{const s=await fetch(await adresse(N,f,rot),{method:'HEAD',cache:'no-store'});if(!s.ok)throw 0;return(s.headers.get('etag')||s.headers.get('last-modified')||'').replace(/^W\//,'')}));return l.join()}
+async function folgMed(){
+ let forste,sist=Date.now();try{forste=await merke()}catch(e){}
+ const sjekk=async()=>{if(document.hidden||document.getElementById('nyutgave')||Date.now()-sist<60e3)return;sist=Date.now();
+  try{const m=await merke();if(!forste){forste=m;return}if(m===forste)return}catch(e){return}
+  const d=document.createElement('div');d.id='nyutgave';d.setAttribute('role','status');d.style='position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:90;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 24px);padding:10px 16px;border-radius:8px;background:#e0a94a;color:#22281f;box-shadow:0 4px 18px rgba(0,0,0,.35)';
+  const k=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style='padding:5px 14px;border:1px solid #22281f;border-radius:20px;color:#22281f';b.onclick=f;return b};
+  d.append('Det finnes en ny utgave av siden.',k('Last inn',()=>location.reload()),k('Senere',()=>{forste=undefined;d.remove();merke().then(m=>forste=m).catch(()=>{})}));document.body.append(d)};
+ document.addEventListener('visibilitychange',sjekk);addEventListener('focus',sjekk);setInterval(sjekk,5*60e3)}
 
 const vis=()=>{$('skjema').hidden=false;$('passord').focus()};
 $('vis').onclick=()=>{const v=$('passord').type==='password';$('passord').type=v?'text':'password';$('vis').textContent=v?'Skjul':'Vis';$('vis').setAttribute('aria-pressed',v);$('passord').focus()};
