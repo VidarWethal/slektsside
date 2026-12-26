@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Privat side</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#22281f;color:#eef0e6;font:17px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+form{width:100%;max-width:360px}
+h1{font:400 40px/1.1 "Palatino Linotype",Palatino,"Book Antiqua",serif;margin:0 0 10px}
+p{margin:0 0 24px;color:#b9c0ab}
+label{display:block}
+.felt{position:relative;margin:6px 0 16px}
+input[type=password],input[type=text]{width:100%;font:inherit;padding:12px 76px 12px 14px;border:1px solid #7d8872;border-radius:6px;background:#2e362a;color:inherit}
+.felt button{position:absolute;right:4px;top:4px;bottom:4px;background:none;border:0;color:inherit;font:inherit;font-size:15px;padding:0 12px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.husk{display:flex;gap:10px;align-items:center;margin-bottom:20px;cursor:pointer}
+.husk input{width:20px;height:20px;accent-color:#e9b45c}
+.inn{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:6px;background:#e9b45c;color:#22281f;cursor:pointer}
+.inn:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #e9b45c;outline-offset:3px}
+#melding{min-height:1.6em;margin:14px 0 0;color:#ffb9a3}
+</style>
+</head>
+<body>
+<form id="skjema" hidden>
+ <h1>Privat side</h1>
+ <p>Skriv passordet for å åpne siden.</p>
+ <label for="passord">Passord</label>
+ <div class="felt"><input id="passord" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button type="button" id="vis" aria-pressed="false">Vis</button></div>
+ <label class="husk"><input type="checkbox" id="husk"> Husk meg på denne enheten</label>
+ <button class="inn" id="inn">Logg inn</button>
+ <p id="melding" role="alert"></p>
+</form>
+<noscript>Siden trenger JavaScript.</noscript>
+<script src="innlogging.js"></script>
+</body>
+</html>
