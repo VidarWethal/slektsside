@@ -34,7 +34,7 @@ const tekst=b=>new TextDecoder().decode(b);
 async function hent(n,sti){const d=await hentLaast(n,sti,rot);if(!d)throw new Error('Mangler '+sti);return d}
 
 // Bildene hentes og låses opp først når de skal vises.
-const erBilde=v=>/^(kilder|bilder)\//.test(v),urler=new Map(),onsket=new WeakMap(),vent=new WeakMap();
+const erBilde=v=>/^(kilder|bilder|kart)\//.test(v),urler=new Map(),onsket=new WeakMap(),vent=new WeakMap();
 let N;
 function bilde(sti){
  let u=urler.get(sti);urler.delete(sti);
